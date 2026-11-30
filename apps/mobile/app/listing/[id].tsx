@@ -226,30 +226,42 @@ export default function ListingDetailScreen() {
           </ScrollView>
 
           {/* Bottom Bar */}
-          <View style={styles.bottomBar}>
+          <View style={[styles.bottomBar, { flexDirection: 'row', gap: 10 }]}>
             <Pressable
               onPress={handleToggleSave}
               disabled={saving}
-              style={[
-                styles.saveCta,
-                listing.isSaved && styles.saveCtaActive,
-              ]}
+              style={{
+                width: 52,
+                minHeight: 50,
+                borderRadius: 12,
+                backgroundColor: colors.surface,
+                borderWidth: 1,
+                borderColor: listing.isSaved ? colors.accent : '#2E2E2E',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
               accessibilityRole="button"
+              accessibilityLabel={listing.isSaved ? 'Remove from wardrobe' : 'Save to wardrobe'}
             >
               {saving ? (
-                <ActivityIndicator color="#0A0A0A" />
+                <ActivityIndicator color={colors.accent} size="small" />
               ) : (
-                <>
-                  <Ionicons
-                    name={listing.isSaved ? 'bookmark' : 'bookmark-outline'}
-                    size={18}
-                    color="#0A0A0A"
-                  />
-                  <Text style={styles.saveCtaText}>
-                    {listing.isSaved ? 'Saved in Wardrobe' : 'Save to Wardrobe'}
-                  </Text>
-                </>
+                <Ionicons
+                  name={listing.isSaved ? 'bookmark' : 'bookmark-outline'}
+                  size={20}
+                  color={listing.isSaved ? colors.accent : '#FFFFFF'}
+                />
               )}
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push(`/checkout/${listing._id}`)}
+              style={[styles.saveCta, { flex: 1 }]}
+              accessibilityRole="button"
+            >
+              <Text style={styles.saveCtaText}>
+                Buy Now · ₹{listing.price.toLocaleString('en-IN')}
+              </Text>
             </Pressable>
           </View>
         </>

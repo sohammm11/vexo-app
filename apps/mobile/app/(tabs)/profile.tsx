@@ -10,6 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../src/context/AuthContext';
 import { colors, spacing, typography, layout } from '../../src/theme';
 
@@ -103,13 +104,72 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        <TouchableOpacity
-          style={styles.quizButton}
-          onPress={() => router.push('/(auth)/quiz')}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.quizButtonText}>Recalibrate Style Cluster</Text>
-        </TouchableOpacity>
+        {/* Quick Actions */}
+        <View style={{ gap: 10, marginTop: 12 }}>
+          <TouchableOpacity
+            onPress={() => router.push('/sell')}
+            style={{
+              minHeight: 50,
+              borderRadius: 12,
+              backgroundColor: colors.accent,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+            }}
+            accessibilityRole="button"
+            activeOpacity={0.8}
+          >
+            <Ionicons name="add-circle" size={20} color="#0A0A0A" />
+            <Text style={{ color: '#0A0A0A', fontSize: 15, fontWeight: '900' }}>
+              List a Piece
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => router.push('/orders')}
+            style={{
+              minHeight: 48,
+              borderRadius: 12,
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderColor: '#262626',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingHorizontal: 16,
+            }}
+            accessibilityRole="button"
+            activeOpacity={0.8}
+          >
+            <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>
+              My Orders & Sales
+            </Text>
+            <Ionicons name="chevron-forward" size={18} color="#8E8E8E" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => router.push('/(auth)/quiz')}
+            style={{
+              minHeight: 48,
+              borderRadius: 12,
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderColor: '#262626',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingHorizontal: 16,
+            }}
+            accessibilityRole="button"
+            activeOpacity={0.8}
+          >
+            <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>
+              Recalibrate Style Quiz
+            </Text>
+            <Ionicons name="sparkles" size={16} color={colors.purple} />
+          </TouchableOpacity>
+        </View>
 
         <TouchableOpacity
           style={styles.refreshButton}
