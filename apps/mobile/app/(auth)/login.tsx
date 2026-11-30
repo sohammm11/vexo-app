@@ -1,0 +1,229 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { useAuth, User } from '../../src/context/AuthContext';
+import { apiClient } from '../../src/lib/api';
+import { colors, spacing, typography, layout } from '../../src/theme';
+
+export default function LoginScreen() {
+  const router = useRouter();
+  const { login } = useAuth();
+
+  const [emailOrUsername, setEmailOrUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const handleLogin = async () => {
+    if (!emailOrUsername.trim() || !password.trim()) {
+      setErrorMessage('Please enter both identifier and password.');
+      return;
+    }
+
+    setIsLoading(true);
+    setErrorMessage(null);
+
+    const res = await apiClient<{ token: string; user: User }>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        emailOrUsername: emailOrUsername.trim(),
+        password,
+      }),
+    });
+
+    setIsLoading(false);
+
+    if (res.success && res.data) {
+      await login(res.data.token, res.data.user);
+      router.replace('/(tabs)/feed');
+    } else {
+      setErrorMessage(res.error || 'Failed to log in. Please check your credentials.');
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardView}
+      >
+        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          <View style={styles.header}>
+            <Text style={styles.logo}>VEXO</Text>
+            <Text style={styles.subTitle}>Style Discovery for the Next Generation</Text>
+          </View>
+
+          {errorMessage ? (
+            <View style={styles.errorBanner}>
+              <Text style={styles.errorText}>{errorMessage}</Text>
+            </View>
+          ) : null}
+
+          <View style={styles.form}>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Email or Username</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="stylehead or user@vexo.app"
+                placeholderTextColor={colors.textMuted}
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={emailOrUsername}
+                onChangeText={(text) => {
+                  setEmailOrUsername(text);
+                  if (errorMessage) setErrorMessage(null);
+                }}
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Password</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="••••••••"
+                placeholderTextColor={colors.textMuted}
+                secureTextEntry
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  if (errorMessage) setErrorMessage(null);
+                }}
+              />
+            </View>
+
+            <TouchableOpacity
+              style={[styles.primaryButton, isLoading && styles.buttonDisabled]}
+              onPress={handleLogin}
+              disabled={isLoading}
+              activeOpacity={0.8}
+            >
+              {isLoading ? (
+                <ActivityIndicator color={colors.bg} />
+              ) : (
+                <Text style={styles.primaryButtonText}>Sign In</Text>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.linkButton}
+              onPress={() => router.push('/(auth)/register')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.linkText}>
+                New here? <Text style={styles.linkHighlight}>Create an account</Text>
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+  keyboardView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xl,
+  },
+  header: {
+    marginBottom: spacing.xl,
+  },
+  logo: {
+    fontFamily: typography.fontFamilyBold,
+    fontSize: 40,
+    color: colors.text,
+    letterSpacing: -1,
+  },
+  subTitle: {
+    fontFamily: typography.fontFamily,
+    fontSize: 16,
+    color: colors.textSecondary,
+    marginTop: spacing.xs,
+  },
+  errorBanner: {
+    backgroundColor: 'rgba(255, 77, 79, 0.1)',
+    borderLeftWidth: 3,
+    borderLeftColor: colors.error,
+    padding: spacing.md,
+    borderRadius: layout.borderRadius,
+    marginBottom: spacing.md,
+  },
+  errorText: {
+    fontFamily: typography.fontFamilyMedium,
+    color: colors.error,
+    fontSize: 14,
+  },
+  form: {
+    gap: spacing.md,
+  },
+  inputGroup: {
+    gap: spacing.xs,
+  },
+  label: {
+    fontFamily: typography.fontFamilyMedium,
+    fontSize: 14,
+    color: colors.textSecondary,
+  },
+  input: {
+    height: layout.minTouchTarget,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: layout.borderRadius,
+    paddingHorizontal: spacing.md,
+    color: colors.text,
+    fontFamily: typography.fontFamily,
+    fontSize: 16,
+  },
+  primaryButton: {
+    height: layout.minTouchTarget,
+    backgroundColor: colors.accent,
+    borderRadius: layout.borderRadius,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: spacing.sm,
+  },
+  buttonDisabled: {
+    opacity: 0.6,
+  },
+  primaryButtonText: {
+    color: colors.bg,
+    fontFamily: typography.fontFamilyBold,
+    fontSize: 16,
+  },
+  linkButton: {
+    height: layout.minTouchTarget,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  linkText: {
+    fontFamily: typography.fontFamily,
+    color: colors.textSecondary,
+    fontSize: 14,
+  },
+  linkHighlight: {
+    color: colors.accent,
+    fontFamily: typography.fontFamilySemiBold,
+  },
+});
+
